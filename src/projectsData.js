@@ -1,5 +1,19 @@
 export const projectGroups = [
   {
+    title: 'JP Morgan',
+    icon: '🏛️',
+    color: '#003087',
+    projects: [
+      {
+        id: 'JP Morgan Microservices',
+        name: 'Microservices Auth Platform',
+        icon: '🔐',
+        color: '#0d6efd',
+        description: 'Microservices-based authentication and authorization platform. Built with Spring Boot, Spring Security, OAuth2, and JWT. Integrated Kafka for event-driven communication, PostgreSQL and MongoDB for hybrid data persistence. Full observability with Prometheus metrics, Grafana dashboards, and Splunk log analytics. Comprehensive testing with JUnit, Mockito, and integration test suites.'
+      }
+    ]
+  },
+  {
     title: 'Bank of America',
     icon: '🏦',
     color: '#dc143c',

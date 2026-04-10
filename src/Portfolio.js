@@ -5,6 +5,7 @@ import DarkPoolMatchingEngine from './DarkPoolMatchingEngine';
 import VarCvar from './VarCvar';
 import MonolithToMicroservice from './MonolithToMicroservice';
 import IonGroup from './IonGroup';
+import JPMorganMicroservices from './JPMorganMicroservices';
 
 const Portfolio = () => {
   const particlesRef = useRef(null);
@@ -410,7 +411,9 @@ const Portfolio = () => {
               </svg>
             </button>
 
-            {selectedProject === 'Dark Pool Matching Engine' ? (
+            {selectedProject === 'JP Morgan Microservices' ? (
+              <JPMorganMicroservices onBack={() => setSelectedProject(null)} />
+            ) : selectedProject === 'Dark Pool Matching Engine' ? (
               <DarkPoolMatchingEngine onBack={() => setSelectedProject(null)} />
             ) : selectedProject === 'Var/CVar' ? (
               <VarCvar onBack={() => setSelectedProject(null)} />
@@ -431,7 +434,7 @@ const Portfolio = () => {
                       </div>
                       <div className="resume-projects-grid">
                         {group.projects.map((project) => {
-                          const hasDetails = ['Dark Pool Matching Engine', 'Var/CVar', 'Monolith to Microservice', 'OpenLink Derivatives'].includes(project.id);
+                          const hasDetails = ['JP Morgan Microservices', 'Dark Pool Matching Engine', 'Var/CVar', 'Monolith to Microservice', 'OpenLink Derivatives'].includes(project.id);
                           return (
                             <div
                               key={project.id}
