@@ -424,7 +424,8 @@ export default function VarCvar({ onBack }) {
             <h2 style={styles.cardTitle}>
               <span>🏗️</span> VaR/CVaR System Architecture
             </h2>
-            <MermaidDiagram chart={`
+            <MermaidDiagram
+              chart={`
 flowchart TB
     subgraph Sources["📊 Data Sources"]
         BBG[Bloomberg]:::external
@@ -477,14 +478,127 @@ flowchart TB
     Calc --> Report
     Redis --> Dash
     PG --> Dash
-`} />
+`}
+              nodeDetails={{
+                'Bloomberg': {
+                  icon: '📊',
+                  title: 'Bloomberg',
+                  description: 'Real-time market data feed — prices, curves, and vols streamed into the Price topic.',
+                  tech: ['Bloomberg B-PIPE']
+                },
+                'Reuters': {
+                  icon: '📈',
+                  title: 'Reuters',
+                  description: 'Secondary market data feed for redundancy and cross-validation against Bloomberg.',
+                  tech: ['Refinitiv Elektron']
+                },
+                'Internal Positions': {
+                  icon: '📁',
+                  title: 'Internal Positions',
+                  description: 'Firm position book streamed into the Position topic — trades, inventory, and greeks.'
+                },
+                'Historical DB': {
+                  icon: '🗄️',
+                  title: 'Historical DB',
+                  description: 'Historical time series used to estimate volatilities, correlations, and historical VaR.',
+                  tech: ['Oracle']
+                },
+                'Price Topic': {
+                  icon: '📫',
+                  title: 'Price Topic',
+                  description: 'Kafka topic fanning price updates out to the scenario generator and dashboards.',
+                  tech: ['Apache Kafka']
+                },
+                'Position Topic': {
+                  icon: '📫',
+                  title: 'Position Topic',
+                  description: 'Kafka topic carrying position changes for incremental revaluation.',
+                  tech: ['Apache Kafka']
+                },
+                'Volatility Topic': {
+                  icon: '📫',
+                  title: 'Volatility Topic',
+                  description: 'Vol surface and correlation updates used by the scenario generator.',
+                  tech: ['Apache Kafka']
+                },
+                'Scenario Generator': {
+                  icon: '🎲',
+                  title: 'Scenario Generator',
+                  description: 'Generates 10,000 correlated random price paths per run using Geometric Brownian Motion seeded from the vol topic.',
+                  tech: ['Java 15', 'Apache Commons Math'],
+                  highlights: [
+                    '10,000 simulations per Monte Carlo run',
+                    'Functional-style pipelines reuse 10M+ data points per minute'
+                  ]
+                },
+                'Cholesky Transform': {
+                  icon: '🧮',
+                  title: 'Cholesky Transform',
+                  description: 'Applies the Cholesky decomposition of the correlation matrix to turn independent random draws into correlated asset returns.',
+                  tech: ['Java 15']
+                },
+                'Portfolio Valuation': {
+                  icon: '💼',
+                  title: 'Portfolio Valuation',
+                  description: 'Revalues the full portfolio under each generated scenario. Parallelized across Kubernetes workers.',
+                  tech: ['Spring Boot', 'Kubernetes'],
+                  highlights: ['End-to-end run time cut from 4 hours to 45 minutes']
+                },
+                'VaR Calculator': {
+                  icon: '📉',
+                  title: 'VaR Calculator',
+                  description: 'Sorts P&L distribution and extracts the 95% and 99% VaR / CVaR percentiles per desk and firm-wide.',
+                  tech: ['Java 15'],
+                  highlights: [
+                    'Supports $2B+ daily risk decisions',
+                    'VaR + Expected Shortfall (CVaR) together for tail-risk visibility'
+                  ]
+                },
+                'Stress Testing': {
+                  icon: '⚠️',
+                  title: 'Stress Testing',
+                  description: 'Re-runs valuations under historical (2008, COVID) and hypothetical (rate shock, FX crisis) scenarios.',
+                  tech: ['Java 15']
+                },
+                'Redis': {
+                  icon: '⚡',
+                  title: 'Redis',
+                  description: 'Hot cache of the latest VaR / CVaR snapshots for dashboards and APIs.',
+                  tech: ['Redis']
+                },
+                'Postgres': {
+                  icon: '🐘',
+                  title: 'Postgres',
+                  description: 'System-of-record for stress-test results and historical VaR back-testing.',
+                  tech: ['PostgreSQL']
+                },
+                'Alerts': {
+                  icon: '🚨',
+                  title: 'Alerts',
+                  description: 'Fires when a desk or book breaches its VaR / CVaR limit.',
+                  tech: ['RabbitMQ', 'PagerDuty']
+                },
+                'Reports': {
+                  icon: '📄',
+                  title: 'Reports',
+                  description: 'End-of-day PDF / Excel reports for risk committee and regulators.'
+                },
+                'Dashboard': {
+                  icon: '📊',
+                  title: 'Dashboard',
+                  description: 'Real-time web dashboard for traders and risk managers.',
+                  tech: ['Grafana', 'React']
+                }
+              }}
+            />
           </div>
 
           <div style={styles.card}>
             <h2 style={styles.cardTitle}>
               <span>☁️</span> AWS Cloud Architecture
             </h2>
-            <MermaidDiagram chart={`
+            <MermaidDiagram
+              chart={`
 flowchart TB
     subgraph Edge["🌐 Edge Layer"]
         Internet[Internet]:::external
@@ -506,7 +620,62 @@ flowchart TB
     EKS --> MSK
     EKS --> Cache
     EKS --> RDS
-`} />
+`}
+              nodeDetails={{
+                'Route 53': {
+                  icon: '🌍',
+                  title: 'Route 53',
+                  description: 'DNS with health-checked failover between regions.',
+                  tech: ['AWS Route 53']
+                },
+                'AWS WAF': {
+                  icon: '🛡️',
+                  title: 'AWS WAF',
+                  description: 'Web application firewall with managed rule sets for OWASP Top 10 and custom rate-based rules.',
+                  tech: ['AWS WAF']
+                },
+                'CloudFront': {
+                  icon: '📡',
+                  title: 'CloudFront',
+                  description: 'CDN terminating TLS at the edge and caching the dashboard assets.',
+                  tech: ['Amazon CloudFront']
+                },
+                'Load Balancer': {
+                  icon: '⚖️',
+                  title: 'Application Load Balancer',
+                  description: 'L7 load balancer fronting the EKS ingress. Handles request routing and sticky sessions where needed.',
+                  tech: ['AWS ALB']
+                },
+                'EKS Cluster': {
+                  icon: '☸️',
+                  title: 'EKS Cluster',
+                  description: 'Kubernetes cluster running the risk engine services — scenario generator, valuation, VaR calculator, and APIs.',
+                  tech: ['AWS EKS', 'Spring Boot', 'Java 15'],
+                  highlights: [
+                    'Autoscaling cut infrastructure cost ~40% vs. provisioned capacity',
+                    'HPA scales Monte Carlo workers by queue depth'
+                  ]
+                },
+                'MSK Kafka': {
+                  icon: '📫',
+                  title: 'MSK Kafka',
+                  description: 'Managed Kafka broker cluster for price, position, and vol topics.',
+                  tech: ['AWS MSK', 'Apache Kafka']
+                },
+                'ElastiCache': {
+                  icon: '⚡',
+                  title: 'ElastiCache',
+                  description: 'Managed Redis for hot VaR / CVaR snapshots served to dashboards and APIs.',
+                  tech: ['AWS ElastiCache (Redis)']
+                },
+                'RDS Aurora': {
+                  icon: '🐘',
+                  title: 'RDS Aurora',
+                  description: 'Primary persistence for positions, stress-test results, and historical VaR back-testing.',
+                  tech: ['AWS Aurora (PostgreSQL)']
+                }
+              }}
+            />
           </div>
         </div>
       )}

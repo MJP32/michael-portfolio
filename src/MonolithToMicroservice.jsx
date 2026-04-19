@@ -396,7 +396,8 @@ export default function MonolithToMicroservice({ onBack }) {
             <h2 style={styles.cardTitle}>
               <span>🏗️</span> Before & After: Monolith to Microservices
             </h2>
-            <MermaidDiagram chart={`
+            <MermaidDiagram
+              chart={`
 flowchart TB
     subgraph Before["🏛️ BEFORE: Monolith"]
         CB[Clients]:::external --> MON[Calypso Monolith]:::danger
@@ -424,14 +425,101 @@ flowchart TB
     end
 
     Before -.->|Migration| After
-`} />
+`}
+              nodeDetails={{
+                'Calypso Monolith': {
+                  icon: '🏛️',
+                  title: 'Calypso Monolith',
+                  subtitle: 'Legacy vendor platform',
+                  description: 'Tightly coupled third-party risk system with annual licensing. Full-system deploys for any change and no component-level scaling.',
+                  tech: ['Calypso', 'Oracle DB'],
+                  highlights: [
+                    'Monthly release cadence — every fix blocked behind an 8-hour batch window',
+                    'Vendor lock-in with rising license costs'
+                  ]
+                },
+                'Oracle DB': {
+                  icon: '🗄️',
+                  title: 'Oracle DB',
+                  description: 'Shared monolith database — schema changes coordinated across every feature team.',
+                  tech: ['Oracle']
+                },
+                'API Gateway': {
+                  icon: '🔀',
+                  title: 'API Gateway',
+                  subtitle: 'Strangler Fig facade',
+                  description: 'Routes traffic to the monolith or to new microservices based on path and feature flag. Enables incremental migration without a big-bang cutover.',
+                  tech: ['Spring Cloud Gateway'],
+                  highlights: ['Traffic shifted service-by-service behind feature flags']
+                },
+                'Risk': {
+                  icon: '📊',
+                  title: 'Risk Service',
+                  description: 'In-house VaR / CVaR computations extracted from the monolith. Multithreaded Java cut risk batch from 8 hours to 90 minutes.',
+                  tech: ['Java 8', 'Spring Boot'],
+                  highlights: [
+                    '100M+ daily scenarios processed',
+                    '300% throughput increase via JVM tuning and thread-pool right-sizing'
+                  ]
+                },
+                'Portfolio': {
+                  icon: '💼',
+                  title: 'Portfolio Service',
+                  description: 'Owns portfolio structure and holdings. Publishes portfolio.updates for downstream consumers.',
+                  tech: ['Spring Boot', 'PostgreSQL']
+                },
+                'Market Data': {
+                  icon: '📈',
+                  title: 'Market Data Service',
+                  description: 'Real-time feed ingestion with Redis-backed hot cache for curves and prices.',
+                  tech: ['Spring Boot', 'Redis']
+                },
+                'Kafka': {
+                  icon: '📫',
+                  title: 'Kafka Event Bus',
+                  description: 'Decouples producers from consumers — risk, portfolio, and market data publish once; reporting and notifications consume independently.',
+                  tech: ['Apache Kafka']
+                },
+                'Reporting': {
+                  icon: '📄',
+                  title: 'Reporting Service',
+                  description: 'Consumes risk and portfolio events to generate PDF / Excel reports. MongoDB stores report artifacts.',
+                  tech: ['Spring Boot', 'MongoDB']
+                },
+                'Notifications': {
+                  icon: '🔔',
+                  title: 'Notification Service',
+                  description: 'Event-driven alerts on VaR limit breaches and batch completions.',
+                  tech: ['Spring Boot', 'Kafka']
+                },
+                'Postgres': {
+                  icon: '🐘',
+                  title: 'Postgres',
+                  description: 'Per-service relational store — each microservice owns its schema.',
+                  tech: ['PostgreSQL']
+                },
+                'Redis': {
+                  icon: '⚡',
+                  title: 'Redis',
+                  description: 'Hot cache for market data — sub-millisecond reads for pricing.',
+                  tech: ['Redis']
+                },
+                'MongoDB': {
+                  icon: '🍃',
+                  title: 'MongoDB',
+                  description: 'Document store for generated reports and flexible schema artifacts.',
+                  tech: ['MongoDB']
+                }
+              }}
+            />
           </div>
 
           <div style={styles.card}>
             <h2 style={styles.cardTitle}>
               <span>🌿</span> Strangler Fig Migration Pattern
             </h2>
-            <MermaidDiagram chart={`
+            <MermaidDiagram
+              chart={`
 flowchart LR
     subgraph P1["1️⃣ Add Facade"]
         C1[Clients]:::external
@@ -469,14 +557,62 @@ flowchart LR
     end
 
     P1 -.-> P2 -.-> P3 -.-> P4
-`} />
+`}
+              nodeDetails={{
+                'Gateway': {
+                  icon: '🔀',
+                  title: 'API Gateway (facade)',
+                  description: 'Single entry point that lets us redirect traffic per endpoint — monolith or new service — without clients noticing.',
+                  tech: ['Spring Cloud Gateway']
+                },
+                'Monolith': {
+                  icon: '🏛️',
+                  title: 'Monolith (Phase 1)',
+                  description: 'Facade added in front — no behavior change yet, but traffic now flows through a gateway we control.'
+                },
+                'Monolith 70%': {
+                  icon: '🏛️',
+                  title: 'Monolith (Phase 2 — 70%)',
+                  description: 'Market Data extracted first (lowest coupling). Monolith still owns risk and portfolio logic.'
+                },
+                'Monolith 30%': {
+                  icon: '🏛️',
+                  title: 'Monolith (Phase 3 — 30%)',
+                  description: 'Risk and Portfolio extracted next. Monolith now handles only residual reporting paths before decommissioning.'
+                },
+                'Market Data': {
+                  icon: '📈',
+                  title: 'Market Data (first extraction)',
+                  description: 'Chosen first because it has a clean domain boundary and read-mostly access patterns.',
+                  tech: ['Spring Boot', 'Redis']
+                },
+                'Risk': {
+                  icon: '📊',
+                  title: 'Risk Service',
+                  description: 'Multithreaded VaR / CVaR engine — cut batch processing from 8 hours to 90 minutes.',
+                  tech: ['Java 8', 'Spring Boot']
+                },
+                'Portfolio': {
+                  icon: '💼',
+                  title: 'Portfolio Service',
+                  description: 'Portfolio CRUD and event publication after migration.',
+                  tech: ['Spring Boot', 'PostgreSQL']
+                },
+                'Market': {
+                  icon: '📈',
+                  title: 'Market Data (final)',
+                  description: 'Promoted to production. Monolith reads routed through the new service.'
+                }
+              }}
+            />
           </div>
 
           <div style={styles.card}>
             <h2 style={styles.cardTitle}>
               <span>📊</span> Event-Driven Communication
             </h2>
-            <MermaidDiagram chart={`
+            <MermaidDiagram
+              chart={`
 flowchart LR
     subgraph Publish["📤 Publish"]
         P[Portfolio Service]:::primary
@@ -499,7 +635,46 @@ flowchart LR
     R --> K2
     K2 --> Rep
     Rep --> K3
-`} />
+`}
+              nodeDetails={{
+                'Portfolio Service': {
+                  icon: '💼',
+                  title: 'Portfolio Service',
+                  description: 'Source of truth for portfolio composition. Publishes portfolio.updates on every change.',
+                  tech: ['Spring Boot', 'Spring Kafka']
+                },
+                'portfolio.updates': {
+                  icon: '📫',
+                  title: 'portfolio.updates',
+                  description: 'Fanned out to Risk (for revaluation) and Reporting (for downstream aggregation).',
+                  tech: ['Apache Kafka']
+                },
+                'risk.completed': {
+                  icon: '📫',
+                  title: 'risk.completed',
+                  description: 'Emitted once VaR / CVaR is calculated for a given portfolio version.',
+                  tech: ['Apache Kafka']
+                },
+                'report.available': {
+                  icon: '📫',
+                  title: 'report.available',
+                  description: 'Tells notifications and UIs that a report artifact is ready to download.',
+                  tech: ['Apache Kafka']
+                },
+                'Risk Service': {
+                  icon: '📊',
+                  title: 'Risk Service',
+                  description: 'Reacts to portfolio updates by triggering a new risk calculation, then emits risk.completed.',
+                  tech: ['Java 8', 'Spring Boot']
+                },
+                'Reporting Service': {
+                  icon: '📄',
+                  title: 'Reporting Service',
+                  description: 'Aggregates portfolio + risk signals into PDF / Excel reports and announces availability.',
+                  tech: ['Spring Boot', 'MongoDB']
+                }
+              }}
+            />
           </div>
         </div>
       )}

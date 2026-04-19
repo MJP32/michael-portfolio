@@ -489,7 +489,8 @@ export default function JPMorganMicroservices({ onBack }) {
             <h2 style={styles.cardTitle}>
               <span>🏗️</span> Microservices Architecture
             </h2>
-            <MermaidDiagram chart={`
+            <MermaidDiagram
+              chart={`
 flowchart TB
     subgraph Clients["🌐 Clients"]
         WEB[Web App]:::external
@@ -543,14 +544,150 @@ flowchart TB
 
     AUD --> MDB
     AUD --> K2
-`} />
+`}
+              nodeDetails={{
+                'Spring Cloud Gateway': {
+                  icon: '🔀',
+                  title: 'Spring Cloud Gateway',
+                  subtitle: 'Edge routing and rate limiting',
+                  description: 'Single entry point for web, mobile, and internal service traffic. Applies rate limiting, CORS/CSRF enforcement, and routes to downstream auth microservices.',
+                  tech: ['Spring Cloud Gateway', 'Redis (rate limiter)', 'mTLS'],
+                  highlights: [
+                    'Rate limiting tuned for peak trading-hour traffic',
+                    'CORS, CSRF, and CSP headers enforced at the edge',
+                    'mTLS to every downstream service for zero-trust routing'
+                  ]
+                },
+                'Auth Service': {
+                  icon: '🔐',
+                  title: 'Auth Service',
+                  subtitle: 'OAuth2 Authorization Server',
+                  description: 'Handles login, credential validation, and OAuth2 flows. Issues access and refresh tokens via the Token Service and publishes auth events to Kafka.',
+                  tech: ['Spring Security', 'OAuth2', 'BCrypt (cost 12)', 'Spring Boot'],
+                  highlights: [
+                    'OAuth2 Authorization Server with password + client-credentials flows',
+                    'Publishes auth.login.success / failure events for audit and brute-force detection',
+                    'Independently scalable from user management during peak loads'
+                  ],
+                  metrics: [
+                    { value: '10K+', label: 'auth requests/sec' },
+                    { value: '99.99%', label: 'uptime SLA' }
+                  ]
+                },
+                'Token Service': {
+                  icon: '🔑',
+                  title: 'Token Service',
+                  subtitle: 'JWT issuance and validation',
+                  description: 'Issues, signs, and validates JWT access and refresh tokens. Uses asymmetric RSA-256 keys so public keys can be distributed while private keys stay isolated.',
+                  tech: ['JWT', 'RSA-256', 'Spring Security', 'Key rotation'],
+                  highlights: [
+                    'Short-lived access tokens (15 min) with 7-day refresh token rotation',
+                    'Asymmetric key rotation — public keys shared, private keys isolated',
+                    'Stateless validation enables horizontal scaling of resource servers'
+                  ],
+                  metrics: [
+                    { value: '<50ms', label: 'P99 token validation' }
+                  ]
+                },
+                'User Service': {
+                  icon: '👤',
+                  title: 'User Service',
+                  subtitle: 'User, role, and permission management',
+                  description: 'Owns the canonical user record: accounts, roles, permissions, and OAuth2 client registrations. Backed by PostgreSQL for relational integrity.',
+                  tech: ['Spring Data JPA', 'PostgreSQL', 'Bean Validation'],
+                  highlights: [
+                    'ACID transactions for credential and role updates',
+                    'Foreign key constraints on role-permission mappings',
+                    'Publishes user.events for downstream propagation of permission changes'
+                  ]
+                },
+                'Audit Service': {
+                  icon: '📋',
+                  title: 'Audit Service',
+                  subtitle: 'Regulatory audit trail',
+                  description: 'Kafka consumer that persists every auth and user event to MongoDB with correlation IDs, producing the regulator-ready audit trail.',
+                  tech: ['Spring Kafka', 'MongoDB', 'Structured JSON logs'],
+                  highlights: [
+                    'Consumes auth.events and user.events end-to-end',
+                    'Flexible MongoDB schema accommodates varying event shapes',
+                    'Emits enriched audit.events for downstream alerting'
+                  ]
+                },
+                'Notification Service': {
+                  icon: '📨',
+                  title: 'Notification Service',
+                  subtitle: 'Event-driven user notifications',
+                  description: 'Subscribes to audit.events and user.events to send email / push notifications on sensitive actions like password resets and suspicious logins.',
+                  tech: ['Spring Kafka', 'Async messaging'],
+                  highlights: [
+                    'Decoupled from auth hot path — no latency impact on login flows',
+                    'Triggers alerts on auth.login.failure spikes'
+                  ]
+                },
+                'auth.events': {
+                  icon: '📫',
+                  title: 'auth.events (Kafka topic)',
+                  subtitle: 'Authentication event stream',
+                  description: 'Every login, logout, and token refresh is published here. Partitioned by user ID to preserve per-user ordering for audit.',
+                  tech: ['Apache Kafka', 'Avro / JSON'],
+                  highlights: [
+                    'auth.login.success — session creation, audit log, analytics',
+                    'auth.login.failure — brute-force detection, alerting, lockout',
+                    'auth.token.refresh — session expiry and rotation tracking'
+                  ]
+                },
+                'audit.events': {
+                  icon: '📜',
+                  title: 'audit.events (Kafka topic)',
+                  subtitle: 'Enriched audit stream',
+                  description: 'Published by the Audit Service after enrichment (geo, device, correlation IDs) and consumed by notifications, alerting, and compliance reporting.',
+                  tech: ['Apache Kafka'],
+                  highlights: [
+                    'Fan-out to notifications and SIEM without touching auth latency'
+                  ]
+                },
+                'user.events': {
+                  icon: '👥',
+                  title: 'user.events (Kafka topic)',
+                  subtitle: 'User lifecycle changes',
+                  description: 'Propagates role and permission changes across services so token claims and authorization caches stay in sync.',
+                  tech: ['Apache Kafka'],
+                  highlights: [
+                    'auth.permission.change drives cache invalidation across consumers'
+                  ]
+                },
+                'PostgreSQL': {
+                  icon: '🐘',
+                  title: 'PostgreSQL',
+                  subtitle: 'Relational system of record',
+                  description: 'Stores structured, transactional data: user accounts, OAuth2 clients, roles, permissions, and signing key metadata.',
+                  tech: ['PostgreSQL', 'Spring Data JPA'],
+                  highlights: [
+                    'ACID transactions for credential updates',
+                    'Foreign-key integrity on role-permission mappings'
+                  ]
+                },
+                'MongoDB': {
+                  icon: '🍃',
+                  title: 'MongoDB',
+                  subtitle: 'High-write audit + session store',
+                  description: 'Flexible schema store for session tokens, audit logs, and login attempt metadata. TTL indexes expire sessions automatically.',
+                  tech: ['MongoDB', 'TTL indexes'],
+                  highlights: [
+                    'High-write throughput for event-driven audit ingestion',
+                    'Automatic session expiry via TTL indexes'
+                  ]
+                }
+              }}
+            />
           </div>
 
           <div style={styles.card}>
             <h2 style={styles.cardTitle}>
               <span>🔐</span> OAuth2 Authentication Flow
             </h2>
-            <MermaidDiagram chart={`
+            <MermaidDiagram
+              chart={`
 flowchart LR
     subgraph Client["📱 Client"]
         APP[Application]:::external
@@ -575,14 +712,49 @@ flowchart LR
     APP -->|6. API Request + JWT| GW
     GW -->|7. Validate Token| FIL
     FIL -->|8. Authorized| RES
-`} />
+`}
+              nodeDetails={{
+                'API Gateway': {
+                  icon: '🔀',
+                  title: 'Spring Cloud Gateway',
+                  description: 'Routes login and authenticated API traffic. Applies rate limiting and strips internal headers before forwarding.',
+                  tech: ['Spring Cloud Gateway', 'mTLS']
+                },
+                'Auth Service': {
+                  icon: '🔐',
+                  title: 'Auth Service',
+                  description: 'Validates credentials against the User Service (BCrypt cost 12), then requests token issuance from the Token Service.',
+                  tech: ['Spring Security', 'OAuth2', 'BCrypt']
+                },
+                'Token Service': {
+                  icon: '🔑',
+                  title: 'Token Service',
+                  description: 'Issues signed JWT access + refresh tokens using asymmetric RSA-256 keys. Access tokens expire in 15 min; refresh in 7 days.',
+                  tech: ['JWT', 'RSA-256', 'Key rotation']
+                },
+                'JWT Filter': {
+                  icon: '🛂',
+                  title: 'JWT Filter',
+                  description: 'Stateless filter on every protected request. Verifies signature, expiry, and claims using cached public keys before forwarding to the resource server.',
+                  tech: ['Spring Security', 'Nimbus JOSE+JWT'],
+                  highlights: ['<50ms P99 token validation']
+                },
+                'Resource Server': {
+                  icon: '🛡️',
+                  title: 'Resource Server',
+                  description: 'Downstream business service that consumes validated JWT claims for authorization decisions.',
+                  tech: ['Spring Security', 'Method-level @PreAuthorize']
+                }
+              }}
+            />
           </div>
 
           <div style={styles.card}>
             <h2 style={styles.cardTitle}>
               <span>📡</span> Event-Driven Audit Pipeline
             </h2>
-            <MermaidDiagram chart={`
+            <MermaidDiagram
+              chart={`
 flowchart LR
     subgraph Producers["📤 Event Producers"]
         AS[Auth Service]:::primary
@@ -617,14 +789,79 @@ flowchart LR
     T3 --> ANAL
 
     AUD --> MDB
-`} />
+`}
+              nodeDetails={{
+                'Auth Service': {
+                  icon: '🔐',
+                  title: 'Auth Service (producer)',
+                  description: 'Publishes auth.login.success and auth.login.failure events for every credential check.',
+                  tech: ['Spring Kafka', 'Transactional outbox']
+                },
+                'User Service': {
+                  icon: '👤',
+                  title: 'User Service (producer)',
+                  description: 'Publishes user.changes — profile updates, role changes, password resets.',
+                  tech: ['Spring Kafka']
+                },
+                'Token Service': {
+                  icon: '🔑',
+                  title: 'Token Service (producer)',
+                  description: 'Publishes auth.token.refresh whenever a refresh token is rotated.',
+                  tech: ['Spring Kafka']
+                },
+                'auth.login': {
+                  icon: '📫',
+                  title: 'auth.login topic',
+                  description: 'Partitioned by user id so audit logs and alerts see per-user events in order.',
+                  tech: ['Apache Kafka']
+                },
+                'auth.token': {
+                  icon: '📫',
+                  title: 'auth.token topic',
+                  description: 'Token issuance and rotation stream — fuels session lifecycle tracking.',
+                  tech: ['Apache Kafka']
+                },
+                'user.changes': {
+                  icon: '📫',
+                  title: 'user.changes topic',
+                  description: 'Role and permission updates consumed by audit and analytics pipelines.',
+                  tech: ['Apache Kafka']
+                },
+                'Audit Service': {
+                  icon: '📋',
+                  title: 'Audit Service',
+                  description: 'Persists every security-relevant event to MongoDB with correlation IDs for compliance.',
+                  tech: ['Spring Kafka', 'MongoDB'],
+                  highlights: ['Flexible schema for varying event types', 'Geo + device enrichment per event']
+                },
+                'Alert Service': {
+                  icon: '🚨',
+                  title: 'Alert Service',
+                  description: 'Detects brute-force patterns on failed logins and fires PagerDuty alerts.',
+                  tech: ['Kafka Streams', 'PagerDuty']
+                },
+                'Analytics': {
+                  icon: '📈',
+                  title: 'Analytics',
+                  description: 'Aggregates login and user-change events for security and business dashboards.',
+                  tech: ['Kafka Streams']
+                },
+                'MongoDB': {
+                  icon: '🍃',
+                  title: 'MongoDB',
+                  description: 'Immutable audit store with TTL indexes on operational collections and hot indexes on userId + timestamp.',
+                  tech: ['MongoDB', 'TTL indexes']
+                }
+              }}
+            />
           </div>
 
           <div style={styles.card}>
             <h2 style={styles.cardTitle}>
               <span>📊</span> Observability Stack — Prometheus, Grafana & Splunk
             </h2>
-            <MermaidDiagram chart={`
+            <MermaidDiagram
+              chart={`
 flowchart TB
     subgraph Services["🔐 Microservices"]
         AS[Auth Service]:::primary
@@ -667,7 +904,61 @@ flowchart TB
 
     SLF --> UF
     UF --> SPL
-`} />
+`}
+              nodeDetails={{
+                'Spring Actuator + Micrometer': {
+                  icon: '🩺',
+                  title: 'Spring Actuator + Micrometer',
+                  description: 'Exposes /actuator/prometheus on every microservice. Custom counters for auth success/failure rate, histograms for token-generation latency, and gauges for Kafka consumer lag.',
+                  tech: ['Spring Boot Actuator', 'Micrometer']
+                },
+                'Prometheus': {
+                  icon: '🔥',
+                  title: 'Prometheus',
+                  description: 'Scrapes metrics every 15s across all auth microservices. Backs both Grafana dashboards and Alertmanager alerting rules.',
+                  tech: ['Prometheus', 'PromQL'],
+                  highlights: ['15s scrape interval', 'Histogram-based P50/P95/P99 SLOs']
+                },
+                'Grafana Dashboards': {
+                  icon: '📈',
+                  title: 'Grafana Dashboards',
+                  description: 'Real-time dashboards for auth throughput, latency percentiles, error rates, and Kafka pipeline health.',
+                  tech: ['Grafana'],
+                  highlights: ['P50/P95/P99 latency panels per service', 'SLA burn-rate dashboards']
+                },
+                'SLF4J + Logback JSON': {
+                  icon: '🧾',
+                  title: 'SLF4J + Logback (JSON)',
+                  description: 'Every service logs structured JSON with correlation IDs, so a single login can be traced across gateway, auth, token, and audit services.',
+                  tech: ['SLF4J', 'Logback', 'MDC correlation IDs']
+                },
+                'Splunk Universal Forwarder': {
+                  icon: '📤',
+                  title: 'Splunk Universal Forwarder',
+                  description: 'Sidecar that tails JSON log files and ships them to Splunk Enterprise with minimal overhead.',
+                  tech: ['Splunk UF']
+                },
+                'Splunk Enterprise': {
+                  icon: '🔍',
+                  title: 'Splunk Enterprise',
+                  description: 'Security dashboards for failed-login patterns, brute-force detection, and regulator-ready compliance reports.',
+                  tech: ['Splunk'],
+                  highlights: ['Correlation-ID tracing across microservices', 'Compliance audit reports']
+                },
+                'Alertmanager': {
+                  icon: '🚨',
+                  title: 'Alertmanager',
+                  description: 'Routes Prometheus alerts with deduplication and silencing. Fires on SLA breaches (P99 > 200ms, error rate > 0.1%).',
+                  tech: ['Alertmanager']
+                },
+                'PagerDuty': {
+                  icon: '📟',
+                  title: 'PagerDuty',
+                  description: 'On-call pager for SLA breaches and brute-force detections escalated from Alertmanager.',
+                  tech: ['PagerDuty']
+                }
+              }}
+            />
           </div>
         </div>
       )}

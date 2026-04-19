@@ -331,7 +331,8 @@ export default function IonGroup({ onBack }) {
             <h2 style={styles.cardTitle}>
               <span>🏗️</span> OpenLink ETRM Platform Architecture
             </h2>
-            <MermaidDiagram chart={`
+            <MermaidDiagram
+              chart={`
 flowchart TB
     subgraph External["📊 External Data"]
         BBG[Bloomberg]:::external
@@ -373,14 +374,104 @@ flowchart TB
     Risk --> Report
     Pos --> Integ
     TValid --> Store
-`} />
+`}
+              nodeDetails={{
+                'Bloomberg': {
+                  icon: '📊',
+                  title: 'Bloomberg',
+                  description: 'Primary external feed for curves, FX, and commodity prices.',
+                  tech: ['Bloomberg B-PIPE']
+                },
+                'Reuters': {
+                  icon: '📈',
+                  title: 'Reuters',
+                  description: 'Secondary feed used for redundancy and cross-validation.',
+                  tech: ['Refinitiv Elektron']
+                },
+                'Exchanges': {
+                  icon: '🏛️',
+                  title: 'Exchanges',
+                  description: 'Direct exchange feeds for listed futures and options.'
+                },
+                'Feed Handlers': {
+                  icon: '🔌',
+                  title: 'Feed Handlers',
+                  description: 'Provider-specific adapters I built to ingest 100K+ price updates per second into the OpenLink platform.',
+                  tech: ['C++ / Java adapters'],
+                  highlights: ['Zero-loss ingestion across multiple asset classes']
+                },
+                'Normalization': {
+                  icon: '🧭',
+                  title: 'Normalization',
+                  description: 'Maps provider-specific symbology and tick formats into the OpenLink canonical model.',
+                  tech: ['Symbol maps', 'Tick rules']
+                },
+                'Validation': {
+                  icon: '✅',
+                  title: 'Feed Validation',
+                  description: 'Gap detection, stale-quote filtering, and cross-source sanity checks before prices reach pricing engines.'
+                },
+                'Trade Entry': {
+                  icon: '📥',
+                  title: 'Trade Entry',
+                  description: 'Capture screens for swaps, options, futures, and structured products delivered across client implementations.',
+                  tech: ['OpenLink Endur']
+                },
+                'Positions': {
+                  icon: '💼',
+                  title: 'Positions',
+                  description: 'Real-time position book — feeds pricing, risk, and downstream integration.',
+                  tech: ['OpenLink Endur', 'Oracle']
+                },
+                'Pricing': {
+                  icon: '💲',
+                  title: 'Pricing',
+                  description: 'Derivatives pricing across IR swaps, vanilla and exotic options, futures, and hybrid structured products.',
+                  tech: ['OpenLink pricing library', 'JVS customizations']
+                },
+                'Risk Analytics': {
+                  icon: '📈',
+                  title: 'Risk Analytics',
+                  description: 'Real-time P&L, Greeks, and scenario analytics built on top of live positions and pricing.',
+                  tech: ['OpenLink Endur']
+                },
+                'JVS Engine': {
+                  icon: '⚙️',
+                  title: 'JVS Engine',
+                  subtitle: 'OpenLink internal scripting',
+                  description: 'Custom JVS scripts I developed for bespoke derivatives workflows, pricing overrides, and automated lifecycle events.',
+                  tech: ['JVS'],
+                  highlights: [
+                    'Reusable JVS solution patterns cut implementation time by 40%',
+                    'Automated trade lifecycle events (fixings, resets, expiries)'
+                  ]
+                },
+                'Reporting': {
+                  icon: '📄',
+                  title: 'Reporting',
+                  description: 'Position, P&L, and regulatory reports generated for traders and risk managers.'
+                },
+                'Integration': {
+                  icon: '🔗',
+                  title: 'Integration',
+                  description: 'Downstream interfaces to clearing, settlement, and back-office systems.'
+                },
+                'Data Store': {
+                  icon: '🗄️',
+                  title: 'Data Store',
+                  description: 'Oracle-backed store for trades, positions, and validated market data snapshots.',
+                  tech: ['Oracle', 'PL/SQL']
+                }
+              }}
+            />
           </div>
 
           <div style={styles.card}>
             <h2 style={styles.cardTitle}>
               <span>📊</span> Market Data Processing Pipeline
             </h2>
-            <MermaidDiagram chart={`
+            <MermaidDiagram
+              chart={`
 flowchart LR
     subgraph Sources["📊 Data Sources"]
         BBG[Bloomberg]:::external
@@ -410,14 +501,61 @@ flowchart LR
     Dist --> PosMgmt
     Dist --> Risk
     Dist --> Curve
-`} />
+`}
+              nodeDetails={{
+                'Feed Adapter': {
+                  icon: '🔌',
+                  title: 'Feed Adapter',
+                  description: 'Provider-specific ingest (Bloomberg, Reuters, exchanges) feeding the normalization pipeline.',
+                  tech: ['Java / C++ adapters'],
+                  highlights: ['100K+ price updates per second with zero data loss']
+                },
+                'Normalize': {
+                  icon: '🧭',
+                  title: 'Normalize',
+                  description: 'Canonicalizes instruments, tick formats, and timestamps before distribution.'
+                },
+                'Validate': {
+                  icon: '✅',
+                  title: 'Validate',
+                  description: 'Stale-price and gap detection filters bad ticks before they reach pricing.'
+                },
+                'Distribute': {
+                  icon: '📡',
+                  title: 'Distribute',
+                  description: 'Publishes clean prices to every consumer with per-topic back-pressure.',
+                  tech: ['Pub/sub messaging']
+                },
+                'Pricing': {
+                  icon: '💲',
+                  title: 'Pricing',
+                  description: 'Marks portfolios in real time across swaps, options, futures, and structured products.'
+                },
+                'Positions': {
+                  icon: '💼',
+                  title: 'Positions',
+                  description: 'Position book subscribes to the same clean-price stream to revalue live holdings.'
+                },
+                'Risk': {
+                  icon: '📈',
+                  title: 'Risk',
+                  description: 'Consumes distribution to refresh Greeks and real-time risk limits.'
+                },
+                'Curves': {
+                  icon: '📉',
+                  title: 'Curves',
+                  description: 'Curve-building service bootstrapping IR, FX, and credit curves from the distributed feed.'
+                }
+              }}
+            />
           </div>
 
           <div style={styles.card}>
             <h2 style={styles.cardTitle}>
               <span>💱</span> Derivatives Trade Lifecycle
             </h2>
-            <MermaidDiagram chart={`
+            <MermaidDiagram
+              chart={`
 flowchart LR
     subgraph Entry["📥 Trade Entry"]
         TE[New Trade]:::external
@@ -440,14 +578,56 @@ flowchart LR
     VAL -->|Pass| BOOK --> CONF --> EVT
     VAL -->|Fail| TE
     EVT --> SETTLE --> RPT
-`} />
+`}
+              nodeDetails={{
+                'Capture': {
+                  icon: '📥',
+                  title: 'Capture',
+                  description: 'Trader or system-captured booking for IR swaps, options, futures, and structured products.',
+                  tech: ['OpenLink Endur']
+                },
+                'Validate': {
+                  icon: '✅',
+                  title: 'Validate',
+                  description: 'Business-rule and reference-data validation. Fail path returns to the capture screen for amendment.'
+                },
+                'Book': {
+                  icon: '📚',
+                  title: 'Book',
+                  description: 'Persists the trade into the official position book and starts lifecycle event scheduling.'
+                },
+                'Confirm': {
+                  icon: '🤝',
+                  title: 'Confirm',
+                  description: 'Counterparty confirmation workflow — auto-matches SWIFT / electronic confirms where available.'
+                },
+                'Events': {
+                  icon: '🔄',
+                  title: 'Lifecycle Events',
+                  description: 'Automated fixings, coupon payments, resets, and expiries driven by JVS scripts.',
+                  tech: ['JVS'],
+                  highlights: ['Reusable event templates cut client implementation time by 40%']
+                },
+                'Settlement': {
+                  icon: '💳',
+                  title: 'Settlement',
+                  description: 'Downstream settlement instructions to back-office and custodian systems.'
+                },
+                'Reporting': {
+                  icon: '📑',
+                  title: 'Reporting',
+                  description: 'Trade-level reporting for regulators, risk, and P&L attribution.'
+                }
+              }}
+            />
           </div>
 
           <div style={styles.card}>
             <h2 style={styles.cardTitle}>
               <span>📈</span> Risk Analytics & Reporting Architecture
             </h2>
-            <MermaidDiagram chart={`
+            <MermaidDiagram
+              chart={`
 flowchart LR
     subgraph Input["📥 Input"]
         Positions[Position Data]:::secondary
@@ -481,7 +661,66 @@ flowchart LR
     ReportEng --> Traders
     ReportEng --> RiskMgmt
     ReportEng --> Regulators
-`} />
+`}
+              nodeDetails={{
+                'Position Data': {
+                  icon: '💼',
+                  title: 'Position Data',
+                  description: 'Real-time position feed from OpenLink Endur — the single source of truth for all downstream risk.'
+                },
+                'Market Risk': {
+                  icon: '📉',
+                  title: 'Market Risk',
+                  description: 'Scenario-based revaluation across IR, FX, equity, and commodity shocks.'
+                },
+                'Credit Risk': {
+                  icon: '🧾',
+                  title: 'Credit Risk',
+                  description: 'Counterparty exposure and limit monitoring — feeds CVA / DVA.'
+                },
+                'Liquidity Risk': {
+                  icon: '💧',
+                  title: 'Liquidity Risk',
+                  description: 'Funding and liquidation horizon analytics for the position book.'
+                },
+                'Greeks': {
+                  icon: '🔺',
+                  title: 'Greeks',
+                  description: 'Delta, gamma, vega, theta, rho computed for every derivative position.'
+                },
+                'VaR/CVaR': {
+                  icon: '📊',
+                  title: 'VaR / CVaR',
+                  description: 'Tail-risk measures at 95% / 99% confidence, used for limits and capital.'
+                },
+                'CVA/DVA': {
+                  icon: '⚖️',
+                  title: 'CVA / DVA',
+                  description: 'Credit / debit valuation adjustments accounting for counterparty default risk.'
+                },
+                'Report Engine': {
+                  icon: '🖨️',
+                  title: 'Report Engine',
+                  description: 'Aggregates all risk outputs into trader, risk-management, and regulator-facing reports.',
+                  tech: ['OpenLink Reporting', 'SQL / PL-SQL']
+                },
+                'Traders': {
+                  icon: '🧑‍💻',
+                  title: 'Traders',
+                  description: 'Real-time P&L, Greeks, and limit-utilization views.'
+                },
+                'Risk Mgmt': {
+                  icon: '🛡️',
+                  title: 'Risk Management',
+                  description: 'Daily VaR / stress packs for the risk committee.'
+                },
+                'Regulators': {
+                  icon: '🏛️',
+                  title: 'Regulators',
+                  description: 'Regulatory reports driven by the same pipeline to keep trader and regulator numbers aligned.'
+                }
+              }}
+            />
           </div>
         </div>
       )}

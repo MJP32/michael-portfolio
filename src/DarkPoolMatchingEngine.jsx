@@ -420,7 +420,8 @@ export default function DarkPoolMatchingEngine({ onBack }) {
             <h2 style={styles.cardTitle}>
               <span>📐</span> High-Level System Architecture
             </h2>
-            <MermaidDiagram chart={`
+            <MermaidDiagram
+              chart={`
 graph TD
     subgraph Clients["🖥️ Clients"]
         C1[Hedge Fund A]:::external
@@ -455,14 +456,106 @@ graph TD
     ME --> RISK
     ME --> CLR
     ME --> REP
-`} />
+`}
+              nodeDetails={{
+                'FIX Protocol Handler': {
+                  icon: '📡',
+                  title: 'FIX Protocol Handler',
+                  subtitle: 'Industry-standard order ingress',
+                  description: 'Terminates FIX 4.4 / 5.0 sessions from hedge funds, asset managers, and prop desks. Handles session management, resend logic, and heartbeats.',
+                  tech: ['FIX 4.4 / 5.0', 'QuickFIX/J', 'DPDK kernel bypass'],
+                  highlights: [
+                    'Sub-microsecond gateway latency with kernel bypass + CPU pinning',
+                    'Zero-copy networking with sharded per-session queues',
+                    'Industry-standard session management with resend and sequence tracking'
+                  ],
+                  metrics: [
+                    { value: '1M+', label: 'orders/sec' },
+                    { value: '120+', label: 'connected venues' }
+                  ]
+                },
+                'Message Validator': {
+                  icon: '✅',
+                  title: 'Message Validator',
+                  description: 'Enforces schema, field presence, and business-rule checks on every inbound FIX message before it touches the matching engine.',
+                  tech: ['FIX dictionaries', 'Bean Validation'],
+                  highlights: [
+                    'Rejects malformed messages at the edge — no hot-path pollution',
+                    'Order-to-trade ratio and quote-stuffing rate limits applied here'
+                  ]
+                },
+                'Smart Order Router': {
+                  icon: '🔀',
+                  title: 'Smart Order Router',
+                  subtitle: 'ML-based venue selection',
+                  description: 'Splits parent orders across 120+ venues using fill-probability, latency, and cost models trained on historical execution data.',
+                  tech: ['Java', 'ML models (offline trained)', 'Real-time venue scoring'],
+                  highlights: [
+                    'Optimizes routing mix: ~45% dark pools, 30% lit, 15% ATS, 10% internalizers',
+                    'Uses fill predictor, latency model, and cost analyzer ensembles',
+                    'Supports venue failover when latency or rejection rates spike'
+                  ]
+                },
+                'Matching Engine': {
+                  icon: '⚡',
+                  title: 'Matching Engine',
+                  subtitle: 'Sub-microsecond matching core',
+                  description: 'Single-threaded, lock-free matching loop with price-time priority. Consumes from sharded order queues and publishes execution reports downstream.',
+                  tech: ['Java', 'Lock-free queues (CAS)', 'LMAX Disruptor-style ring buffers'],
+                  highlights: [
+                    '<1µs matching latency on the hot path',
+                    'Supports limit, market, iceberg, pegged, IOC/FOK, minimum-quantity orders',
+                    'Deterministic price-time priority with 20 visible book levels'
+                  ],
+                  metrics: [
+                    { value: '<1µs', label: 'match latency' },
+                    { value: '$3B+', label: 'daily volume' },
+                    { value: '99.999%', label: 'uptime' }
+                  ]
+                },
+                'Order Book': {
+                  icon: '📊',
+                  title: 'Hidden Order Book',
+                  description: 'In-memory, lock-free price-time priority book. Anti-gaming logic (minimum resting time, spoof / layering detection) runs adjacent to every book mutation.',
+                  tech: ['Java', 'Off-heap structures', 'Anti-gaming rules'],
+                  highlights: [
+                    'Price-time priority with 20 levels of hidden liquidity',
+                    'Minimum resting time blocks predatory flashing',
+                    'Spoofing, layering, and quote-stuffing detection'
+                  ]
+                },
+                'Risk Engine': {
+                  icon: '🛡️',
+                  title: 'Pre-Trade Risk Engine',
+                  description: 'Evaluates fat-finger, position, and credit limits inline with matching. Rejected orders never reach the book.',
+                  tech: ['Java', 'Oracle Coherence (limit cache)'],
+                  highlights: [
+                    'Position and credit limit checks pulled from a distributed cache',
+                    'Cache hit path keeps risk checks on the microsecond budget'
+                  ]
+                },
+                'Clearing': {
+                  icon: '🏦',
+                  title: 'Clearing',
+                  description: 'Post-trade pipeline that forwards executions to the clearing house and internal position books.',
+                  tech: ['Kafka', 'FIX execution reports']
+                },
+                'Reporting': {
+                  icon: '📑',
+                  title: 'Reporting',
+                  description: 'Streams executions to regulatory (e.g. MiFID II / TRACE) and internal analytics destinations via Kafka.',
+                  tech: ['Kafka', 'Apache Flink']
+                }
+              }}
+            />
           </div>
 
           <div style={styles.card}>
             <h2 style={styles.cardTitle}>
               <span>🔄</span> Order Lifecycle Flow
             </h2>
-            <MermaidDiagram chart={`
+            <MermaidDiagram
+              chart={`
 graph LR
     subgraph Input["📥 Order Entry"]
         NEW[New Order]:::external
@@ -489,33 +582,128 @@ graph LR
     BOOK --> MATCH
     MATCH -->|Match| EXEC --> REPORT
     MATCH -->|No Match| BOOK
-`} />
+`}
+              nodeDetails={{
+                'Validate': {
+                  icon: '✅',
+                  title: 'Validate',
+                  description: 'Schema and field-level checks on the FIX NewOrderSingle. Rejects malformed orders before they consume hot-path budget.',
+                  tech: ['QuickFIX/J', 'Bean Validation']
+                },
+                'Risk Check': {
+                  icon: '🛡️',
+                  title: 'Pre-Trade Risk Check',
+                  description: 'Inline fat-finger, position, and credit limit checks against a distributed cache. Fail path short-circuits to Rejected.',
+                  tech: ['Oracle Coherence'],
+                  highlights: ['Cache-backed to stay within microsecond latency budget']
+                },
+                'Order Book': {
+                  icon: '📊',
+                  title: 'Order Book',
+                  description: 'Hidden price-time priority book. Passing orders rest here until matched.',
+                  tech: ['Java', 'Lock-free data structures']
+                },
+                'Match Engine': {
+                  icon: '⚡',
+                  title: 'Match Engine',
+                  description: 'Single-threaded matching loop. Match → Execute + Report; No Match → rest back in the book.',
+                  tech: ['Java', 'CAS-based lock-free queues'],
+                  highlights: ['<1µs match latency']
+                },
+                'Execute Trade': {
+                  icon: '💥',
+                  title: 'Execute Trade',
+                  description: 'Emits FIX ExecutionReport (35=8) with fill price and quantity to counterparties, then publishes to Kafka for downstream clearing and reporting.',
+                  tech: ['FIX 4.4', 'Apache Kafka']
+                },
+                'Report': {
+                  icon: '📑',
+                  title: 'Report',
+                  description: 'Flink-based stream processor shaping executions into regulatory and internal analytics destinations.',
+                  tech: ['Apache Flink', 'Apache Kafka']
+                },
+                'Rejected': {
+                  icon: '⛔',
+                  title: 'Rejected',
+                  description: 'FIX OrderReject back to the client with reason code (risk, validation, or anti-gaming rule).',
+                  tech: ['FIX 4.4']
+                }
+              }}
+            />
           </div>
 
           <div style={styles.card}>
             <h2 style={styles.cardTitle}>
               <span>⚡</span> Low-Latency Data Path
             </h2>
-            <MermaidDiagram chart={`
+            <MermaidDiagram
+              chart={`
 graph LR
     EX[Exchange Feed]:::external --> FPGA[FPGA NIC]:::accent
     FPGA --> KB[Kernel Bypass]:::highlight
-    
+
     subgraph App["🚀 User Space"]
         KB --> RING[Ring Buffer]:::secondary
         RING --> LOGIC[Business Logic]:::primary
         LOGIC --> OUT[Output Buffer]:::secondary
     end
-    
+
     OUT --> NET[Network]:::external
-`} />
+`}
+              nodeDetails={{
+                'Exchange Feed': {
+                  icon: '📡',
+                  title: 'Exchange Feed',
+                  description: 'Raw market data feeds (ITCH / OUCH / proprietary) arriving at the FPGA NIC.',
+                  tech: ['Multicast UDP', 'NASDAQ ITCH']
+                },
+                'FPGA NIC': {
+                  icon: '💾',
+                  title: 'FPGA NIC',
+                  description: 'Hardware-offloaded packet decoding. Parses exchange feeds in silicon to strip microseconds off the hot path.',
+                  tech: ['Xilinx / Solarflare FPGA']
+                },
+                'Kernel Bypass': {
+                  icon: '🚀',
+                  title: 'Kernel Bypass',
+                  description: 'User-space networking skips the OS kernel to avoid context switches and buffer copies.',
+                  tech: ['DPDK', 'Solarflare OpenOnload']
+                },
+                'Ring Buffer': {
+                  icon: '🔁',
+                  title: 'Ring Buffer',
+                  description: 'Lock-free SPSC ring buffer between the NIC thread and the business logic thread. Eliminates allocation on the hot path.',
+                  tech: ['LMAX Disruptor-style', 'Off-heap memory']
+                },
+                'Business Logic': {
+                  icon: '⚡',
+                  title: 'Business Logic',
+                  description: 'Matching, risk, and routing decisions executed on pinned cores with branch-predicted code paths.',
+                  tech: ['Java', 'CPU pinning', 'NUMA-aware allocation'],
+                  highlights: ['Sub-microsecond per-message budget']
+                },
+                'Output Buffer': {
+                  icon: '📤',
+                  title: 'Output Buffer',
+                  description: 'Outbound ring buffer that batches execution reports before they hit the network.',
+                  tech: ['Lock-free queues']
+                },
+                'Network': {
+                  icon: '🌐',
+                  title: 'Network',
+                  description: 'Low-latency outbound path back to clients and downstream venues.',
+                  tech: ['DPDK']
+                }
+              }}
+            />
           </div>
 
           <div style={styles.card}>
             <h2 style={styles.cardTitle}>
               <span>🔀</span> Smart Order Router Architecture
             </h2>
-            <MermaidDiagram chart={`
+            <MermaidDiagram
+              chart={`
 graph TD
     ORD[Incoming Orders]:::external --> SOR[Smart Order Router]:::primary
 
@@ -546,7 +734,67 @@ graph TD
     SPLIT --> V2
     SPLIT --> V3
     SPLIT --> V4
-`} />
+`}
+              nodeDetails={{
+                'Smart Order Router': {
+                  icon: '🔀',
+                  title: 'Smart Order Router',
+                  description: 'Orchestrates the ML scoring ensemble and hands the venue-weighted plan to the splitter.',
+                  tech: ['Java', 'Async scoring pipeline']
+                },
+                'Fill Predictor': {
+                  icon: '🎯',
+                  title: 'Fill Predictor',
+                  description: 'Estimates probability of fill per venue from historical hit rates and current book state.',
+                  tech: ['Gradient-boosted trees', 'Offline-trained model']
+                },
+                'Latency Model': {
+                  icon: '⏱️',
+                  title: 'Latency Model',
+                  description: 'Predicts round-trip latency per venue based on recent measurements and time-of-day patterns.',
+                  tech: ['Rolling-window stats']
+                },
+                'Cost Analyzer': {
+                  icon: '💰',
+                  title: 'Cost Analyzer',
+                  description: 'Combines venue fees, rebates, and expected impact into a total cost per share.',
+                  tech: ['Analytical cost model']
+                },
+                'Venue Scorer': {
+                  icon: '📊',
+                  title: 'Venue Scorer',
+                  description: 'Blends fill probability, latency, and cost into a single score per venue.',
+                  tech: ['Java']
+                },
+                'Order Splitter': {
+                  icon: '✂️',
+                  title: 'Order Splitter',
+                  description: 'Carves the parent order into child slices proportional to venue scores and sends them in parallel.',
+                  tech: ['Java'],
+                  highlights: ['Honors parent limit price and time-in-force']
+                },
+                'Dark Pools 45%': {
+                  icon: '🌑',
+                  title: 'Dark Pools (~45%)',
+                  description: 'Primary liquidity bucket — anonymous block matching, midpoint price improvement.'
+                },
+                'Lit Exchanges 30%': {
+                  icon: '💡',
+                  title: 'Lit Exchanges (~30%)',
+                  description: 'Displayed markets used when speed and certainty outweigh impact.'
+                },
+                'ATS 15%': {
+                  icon: '🏛️',
+                  title: 'ATS (~15%)',
+                  description: 'Alternative trading systems for specialized counterparties.'
+                },
+                'Internalizers 10%': {
+                  icon: '🏦',
+                  title: 'Internalizers (~10%)',
+                  description: 'Wholesale market makers providing retail-priced liquidity.'
+                }
+              }}
+            />
           </div>
         </div>
       )}
